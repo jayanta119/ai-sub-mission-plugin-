@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AllBacklink AI</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:-apple-system,'Segoe UI',Arial,sans-serif;font-size:13px;background:#f4f5f7;color:#111;-webkit-font-smoothing:antialiased}
+.shell{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* HEADER */
+.hdr{background:#fff;border-bottom:1px solid #e3e5e9;padding:9px 13px;display:flex;align-items:center;gap:9px;flex-shrink:0}
+.hdr-logo{width:28px;height:28px;border-radius:7px;background:#2563eb;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.hdr-title{font-size:13px;font-weight:700}
+.hdr-sub{font-size:10px;color:#9ca3af;margin-top:1px}
+.hdr-pill{margin-left:auto;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe;white-space:nowrap;flex-shrink:0}
+
+/* TABS */
+.tabs-wrap{background:#fff;border-bottom:1px solid #e3e5e9;padding:6px 12px;flex-shrink:0}
+.tabs{display:flex;background:#f4f5f7;border-radius:8px;padding:3px;gap:2px}
+.tab{flex:1;padding:6px 4px;text-align:center;font-size:11px;font-weight:600;color:#9ca3af;cursor:pointer;border-radius:6px;transition:all .15s;user-select:none}
+.tab:hover{color:#4b5563;background:#ebedf0}
+.tab.active{background:#fff;color:#2563eb;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+
+/* SCROLL */
+.scroll{flex:1;overflow-y:auto;padding:12px 13px}
+.scroll::-webkit-scrollbar{width:4px}
+.scroll::-webkit-scrollbar-thumb{background:#ced2d8;border-radius:4px}
+
+/* PANELS */
+.panel{display:none}.panel.active{display:block}
+
+/* STATUS */
+.sbar{display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:8px;font-size:12px;font-weight:600;margin-bottom:10px;border:1px solid transparent}
+.sbar.idle{background:#fff;color:#9ca3af;border-color:#e3e5e9}
+.sbar.running{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.sbar.success{background:#f0fdf4;color:#16a34a;border-color:#bbf7d0}
+.sbar.error{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+.sdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.idle .sdot{background:#ced2d8}
+.running .sdot{background:#2563eb;animation:blink 1s infinite}
+.success .sdot{background:#16a34a}
+.error .sdot{background:#dc2626}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* PROGRESS */
+.prog-wrap{margin-bottom:10px}
+.prog-info{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#4b5563;margin-bottom:5px}
+.prog-track{height:4px;background:#e3e5e9;border-radius:10px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#2563eb,#06b6d4);border-radius:10px;transition:width .4s}
+
+/* CARD */
+.card{background:#fff;border:1px solid #e3e5e9;border-radius:9px;padding:11px 13px;margin-bottom:9px}
+.card-ttl{font-size:10px;font-weight:800;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:9px}
+
+/* FIELDS */
+.field{margin-bottom:9px}.field:last-child{margin-bottom:0}
+.flabel{font-size:11px;font-weight:700;color:#4b5563;margin-bottom:3px}
+textarea,input[type=text],input[type=password]{width:100%;padding:7px 10px;border:1.5px solid #e3e5e9;border-radius:7px;font-size:12px;font-family:inherit;color:#111;background:#fff;transition:border .15s;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+small{font-size:10px;color:#9ca3af;margin-top:3px;display:block}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:34px;padding:0 14px;border:none;border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-blue{background:#2563eb;color:#fff}.btn-blue:hover{background:#1d4ed8}
+.btn-green{background:#16a34a;color:#fff}.btn-green:hover{background:#15803d}
+.btn-red{background:#dc2626;color:#fff}.btn-red:hover{background:#b91c1c}
+.btn-orange{background:#ea580c;color:#fff}.btn-orange:hover{background:#c2410c}
+.btn-ghost{background:#fff;color:#4b5563;border:1.5px solid #e3e5e9}.btn-ghost:hover{background:#f4f5f7}
+.btn-full{width:100%}
+.brow{display:flex;gap:6px;margin-bottom:7px}
+
+/* CURRENT URL */
+.curbox{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 11px;margin-bottom:9px}
+.curbox-lbl{font-size:10px;font-weight:800;color:#2563eb;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px}
+.curbox-url{font-size:12px;font-weight:600;color:#1e40af;word-break:break-all}
+
+/* LOG */
+.log{max-height:140px;overflow-y:auto;background:#fff;border:1.5px solid #e3e5e9;border-radius:7px;padding:7px 9px;font-size:11px;margin-top:8px}
+.log::-webkit-scrollbar{width:3px}
+.log::-webkit-scrollbar-thumb{background:#ced2d8;border-radius:3px}
+.log-item{padding:2px 0;border-bottom:1px solid #f4f5f7;line-height:1.6}
+.log-item:last-child{border:none}
+.lok{color:#16a34a}.lsk{color:#9ca3af}
+
+/* JSON BADGE */
+.jbadge{display:flex;align-items:center;justify-content:space-between;background:#eff6ff;border:1px solid #bfdbfe;border-radius:7px;padding:7px 10px;margin-bottom:9px}
+.jbadge-name{font-size:12px;font-weight:700;color:#1e40af}
+.jbadge-cnt{font-size:10px;color:#2563eb;margin-top:1px}
+.jrm{background:none;border:none;cursor:pointer;font-size:14px;color:#93c5fd;transition:color .15s}.jrm:hover{color:#dc2626}
+
+/* QUEUE STATS */
+.qstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:11px}
+.qsc{background:#fff;border:1.5px solid #e3e5e9;border-radius:8px;padding:8px 5px;text-align:center}
+.qsc-n{font-size:20px;font-weight:800;line-height:1}
+.qsc-l{font-size:9px;font-weight:700;color:#9ca3af;margin-top:3px;text-transform:uppercase;letter-spacing:.3px}
+.qsc.done .qsc-n{color:#16a34a}.qsc.pend .qsc-n{color:#d97706}.qsc.fail .qsc-n{color:#dc2626}.qsc.skip .qsc-n{color:#9ca3af}
+
+/* QUEUE LIST */
+.qhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.qhdr-t{font-size:12px;font-weight:700;color:#4b5563}
+.qpill{font-size:10px;font-weight:700;background:#eff6ff;color:#2563eb;padding:2px 8px;border-radius:20px;border:1px solid #bfdbfe}
+.qlist{background:#fff;border:1.5px solid #e3e5e9;border-radius:8px;overflow:hidden;max-height:300px;overflow-y:auto}
+.qlist::-webkit-scrollbar{width:3px}
+.qlist::-webkit-scrollbar-thumb{background:#ced2d8;border-radius:3px}
+.qi{display:flex;align-items:center;gap:7px;padding:8px 11px;border-bottom:1px solid #f4f5f7;font-size:12px}
+.qi:last-child{border:none}
+.qi.current{background:#eff6ff}.qi.done{opacity:.45}.qi.failed{background:#fef2f2}
+.qinum{font-size:10px;font-weight:800;color:#9ca3af;min-width:18px}
+.qiurl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.qibadge{font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px;white-space:nowrap;text-transform:uppercase}
+.bp{background:#fffbeb;color:#d97706;border:1px solid #fde68a}
+.bc{background:#2563eb;color:#fff}
+.bd{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+.bf{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.bs{background:#f4f5f7;color:#9ca3af;border:1px solid #e3e5e9}
+
+/* SETTINGS */
+.srow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #e3e5e9}
+.srow:last-of-type{border:none}
+.srow-lbl{font-size:13px;font-weight:600}
+.srow-sub{font-size:10px;color:#9ca3af;margin-top:1px}
+.tog{position:relative;width:34px;height:18px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0}
+.tog-s{position:absolute;inset:0;background:#ced2d8;border-radius:20px;cursor:pointer;transition:.2s}
+.tog-s::before{content:'';position:absolute;width:12px;height:12px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tog input:checked+.tog-s{background:#2563eb}
+.tog input:checked+.tog-s::before{transform:translateX(16px)}
+.divider{border:none;border-top:1px solid #e3e5e9;margin:10px 0}
+.toast{text-align:center;font-size:12px;font-weight:700;color:#16a34a;padding:6px 0;display:none}
+/* PROFILE LIBRARY */
+.prof-item{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:7px;border:1.5px solid #e3e5e9;background:#f8fafc;transition:all .15s}
+.prof-item.active{border-color:#6366f1;background:#eef2ff}
+.prof-dot{width:8px;height:8px;border-radius:50%;background:#ced2d8;flex-shrink:0}
+.prof-item.active .prof-dot{background:#6366f1}
+.prof-info{flex:1;min-width:0}
+.prof-name{font-size:12px;font-weight:700;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prof-item.active .prof-name{color:#4338ca}
+.prof-meta{font-size:10px;color:#9ca3af;margin-top:1px}
+.prof-btn{height:24px;padding:0 8px;font-size:10px;font-weight:700;border:none;border-radius:5px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.prof-activate{background:#6366f1;color:#fff}.prof-activate:hover{background:#4338ca}
+.prof-active-lbl{background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;padding:0 8px;height:24px;display:inline-flex;align-items:center;border-radius:5px;font-size:10px;font-weight:700}
+.prof-del{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}.prof-del:hover{background:#dc2626;color:#fff}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-logo">🤖</div>
+  <div>
+    <div class="hdr-title">AllBacklink AI</div>
+    <div class="hdr-sub">Bulk directory auto-fill</div>
+  </div>
+  <div class="hdr-pill" id="header-status">Ready</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-wrap">
+  <div class="tabs">
+    <div class="tab active" data-tab="submit">⚡ Submit</div>
+    <div class="tab" data-tab="details">📋 Details</div>
+    <div class="tab" data-tab="queue">📊 Queue</div>
+    <div class="tab" data-tab="settings">⚙️ Settings</div>
+  </div>
+</div>
+
+<div class="scroll">
+
+<!-- ══ SUBMIT ══ -->
+<div class="panel active" id="tab-submit">
+
+  <div class="sbar idle" id="status-bar">
+    <span class="sdot"></span>
+    <span id="status-text">Ready to submit</span>
+  </div>
+
+  <div class="prog-wrap" id="progress-wrap" style="display:none">
+    <div class="prog-info"><span id="prog-label">0 / 0</span><span id="prog-pct">0%</span></div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-ttl">Bulk URL List</div>
+    <textarea id="bulk-urls" rows="5" placeholder="Paste URLs — one per line&#10;https://example.com&#10;domain.com"></textarea>
+    <small id="url-count">0 URLs detected</small>
+  </div>
+
+  <div id="current-url-box" class="curbox" style="display:none">
+    <div class="curbox-lbl">📍 Submitting now</div>
+    <div class="curbox-url" id="current-url-text"></div>
+  </div>
+
+  <div id="fill-log-wrap" style="display:none;margin-bottom:9px">
+    <div style="font-size:10px;font-weight:800;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Fill Log</div>
+    <div class="log" id="fill-log"></div>
+  </div>
+
+  <div class="brow"><button class="btn btn-green btn-full" id="btn-fill-now">⚡ Fill This Page Now</button></div>
+  <div class="brow">
+    <button class="btn btn-blue" id="btn-start" style="flex:1">🚀 Start Auto-Submit</button>
+    <button class="btn btn-ghost" id="btn-next" style="flex:1">⏭ Next URL</button>
+    <button class="btn btn-red" id="btn-stop" style="padding:0 12px">■</button>
+  </div>
+  <div class="brow"><button class="btn btn-orange btn-full" id="btn-debug">🔎 Debug: Show Page Fields</button></div>
+
+</div>
+
+<!-- ══ DETAILS ══ -->
+<div class="panel" id="tab-details">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px">
+    <div style="font-size:14px;font-weight:800">Business Details</div>
+    <button class="btn btn-blue" id="btn-save-details" style="height:28px;font-size:11px;padding:0 12px">💾 Save</button>
+  </div>
+
+  <!-- JSON PROFILE LIBRARY -->
+  <div class="card" style="margin-bottom:9px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div class="card-ttl" style="margin-bottom:0">🗂 JSON Profiles <span id="prof-count-badge" style="font-weight:400;color:#6366f1;font-size:10px"></span></div>
+      <button class="btn btn-ghost" id="btn-import-json" style="height:26px;font-size:11px;padding:0 10px">➕ Import JSON</button>
+    </div>
+    <input type="file" id="json-file-input" accept=".json" style="display:none">
+    <div id="prof-library-list" style="display:flex;flex-direction:column;gap:5px">
+      <div style="font-size:11px;color:#9ca3af;text-align:center;padding:10px 0">No profiles saved yet. Import a JSON file.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-ttl">Business Info</div>
+    <div class="field"><div class="flabel">🌐 Website URL</div><input type="text" id="d-url" placeholder="https://www.yoursite.com"></div>
+    <div class="field"><div class="flabel">🏢 Business Name</div><input type="text" id="d-name" placeholder="Your Business Name"></div>
+    <div class="field"><div class="flabel">📧 Email</div><input type="text" id="d-email" placeholder="contact@yourbusiness.com"></div>
+    <div class="field"><div class="flabel">📞 Phone</div><input type="text" id="d-phone" placeholder="+91 XXXXXXXXXX"></div>
+    <div class="field"><div class="flabel">📍 Address</div><input type="text" id="d-address" placeholder="City, State, Country"></div>
+    <div class="field"><div class="flabel">🔗 Reciprocal Link</div><input type="text" id="d-reciprocal" placeholder="https://yoursite.com/links.html"></div>
+  </div>
+
+  <div class="card" style="border-color:#fde68a;background:#fffbeb">
+    <div class="card-ttl" style="color:#d97706">🔓 Registration Auto-Fill (for sites that require signup first)</div>
+    <div class="field"><div class="flabel">Username / Nick Name</div><input type="text" id="d-reg-username" placeholder="e.g. acservicecenters"></div>
+    <div class="field"><div class="flabel">Password <span style="font-weight:400;color:#9ca3af">(used on registration forms only)</span></div><input type="password" id="d-reg-password" placeholder="Enter a password for new accounts"></div>
+    <small style="color:#92400e">⚠️ Enable "Fill Registration Forms" in ⚙️ Settings to use this. The plugin will also auto-tick "I agree to Terms" checkboxes.</small>
+  </div>
+
+  <div class="card">
+    <div class="card-ttl">Descriptions & Keywords</div>
+    <div class="field"><div class="flabel">Short Description</div><textarea id="d-short" rows="2" placeholder="50–150 chars..."></textarea></div>
+    <div class="field"><div class="flabel">Long Description</div><textarea id="d-long" rows="4" placeholder="200–500 chars..."></textarea></div>
+    <div class="field"><div class="flabel">🏷️ Keywords</div><input type="text" id="d-keywords" placeholder="keyword1, keyword2, keyword3"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-ttl">🧠 AI Prompt (optional)</div>
+    <div class="field">
+      <textarea id="d-prompt" rows="2" placeholder="e.g. Use 'Home Services' for category."></textarea>
+      <small>Leave blank for smart auto-detection</small>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ QUEUE ══ -->
+<div class="panel" id="tab-queue">
+
+  <div class="qstats">
+    <div class="qsc done"><div class="qsc-n" id="q-done">0</div><div class="qsc-l">Done</div></div>
+    <div class="qsc pend"><div class="qsc-n" id="q-pending">0</div><div class="qsc-l">Pending</div></div>
+    <div class="qsc fail"><div class="qsc-n" id="q-failed">0</div><div class="qsc-l">Failed</div></div>
+    <div class="qsc skip"><div class="qsc-n" id="q-skipped">0</div><div class="qsc-l">Skipped</div></div>
+  </div>
+
+  <div class="qhdr">
+    <div class="qhdr-t">URL Queue</div>
+    <div class="qpill" id="q-count">0 URLs</div>
+  </div>
+
+  <div class="qlist" id="queue-list">
+    <div style="text-align:center;padding:30px 0;color:#9ca3af;font-size:12px">No URLs yet.</div>
+  </div>
+
+  <div class="brow" style="margin-top:9px">
+    <button class="btn btn-ghost btn-full" id="btn-clear-queue" style="flex:1;height:30px;font-size:11px">🗑 Clear</button>
+    <button class="btn btn-ghost btn-full" id="btn-export-done" style="flex:1;height:30px;font-size:11px">📥 Export Done</button>
+  </div>
+
+</div>
+
+<!-- ══ SETTINGS ══ -->
+<div class="panel" id="tab-settings">
+
+  <div class="card">
+    <div class="card-ttl">API Keys</div>
+    <div class="field">
+      <div class="flabel">🔑 Groq API Key</div>
+      <input type="password" id="s-groq-key" placeholder="gsk_...">
+      <small>Optional — smarter AI field detection.</small>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-ttl">Behaviour</div>
+    <div class="srow">
+      <div><div class="srow-lbl">Auto-fill on page load</div><div class="srow-sub">Fill forms when page opens during queue</div></div>
+      <label class="tog"><input type="checkbox" id="s-auto-fill" checked><span class="tog-s"></span></label>
+    </div>
+    <div class="srow">
+      <div><div class="srow-lbl">Delay between URLs (sec)</div><div class="srow-sub">Wait after page loads before filling</div></div>
+      <input type="text" id="s-delay" value="3" style="width:50px;text-align:center;padding:5px 7px;height:32px">
+    </div>
+    <div class="srow" style="background:#fffbeb;margin:8px -13px -11px;padding:10px 13px;border-radius:0 0 8px 8px">
+      <div><div class="srow-lbl">🔓 Fill Registration Forms</div><div class="srow-sub">Auto-fill signup/login pages using password from Details tab</div></div>
+      <label class="tog"><input type="checkbox" id="s-auto-reg"><span class="tog-s"></span></label>
+    </div>
+  </div>
+
+  <button class="btn btn-blue btn-full" id="btn-save-settings">💾 Save Settings</button>
+  <div class="toast" id="settings-saved">✓ Settings saved!</div>
+
+</div>
+
+</div><!-- /scroll -->
+</div><!-- /shell -->
+<script src="popup.js"></script>
+</body>
+</html>

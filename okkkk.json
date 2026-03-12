@@ -1,0 +1,16 @@
+{
+  "name": "okkkk",
+  "fields": [
+    { "key": "[name=\"TITLE\"]",              "value": "AC Service Centers" },
+    { "key": "[name=\"URL\"]",                "value": "https://www.sharkcool.in" },
+    { "key": "[name=\"DESCRIPTION\"]",        "value": "AC Service Centers offers fast and reliable AC repair service in Kolkata. Our trained technicians provide same-day AC repair, cleaning, and maintenance for all major brands. We service split AC, window AC, cassette AC units for homes and offices." },
+    { "key": "[name=\"OWNER_NAME\"]",         "value": "AC Service Centers" },
+    { "key": "[name=\"OWNER_EMAIL\"]",        "value": "zoyabeb248@gmail.com" },
+    { "key": "[name=\"CATEGORY_ID\"]",        "value": "Home Services" },
+    { "key": "[name=\"ADD_CATEGORY_ID[]\"]" , "value": "Home Services" },
+    { "key": "[name=\"META_KEYWORDS\"]",      "value": "AC repair Kolkata, AC service, AC cleaning, AC installation, HVAC Kolkata" },
+    { "key": "[name=\"META_DESCRIPTION\"]",   "value": "AC Service Centers provides fast AC repair, cleaning and installation in Kolkata. Expert technicians, all brands, same-day service available." },
+    { "key": "[name=\"RECPR_URL\"]",          "value": "https://www.sharkcool.in/allbacklink/re.html" },
+    { "key": "[name=\"RECPR_TEXT\"]",         "value": "https://www.sharkcool.in/allbacklink/re.html" }
+  ]
+}

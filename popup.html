@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AllBacklink AI Submitter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  :root {
+    --white:    #ffffff;
+    --bg:       #f5f6f8;
+    --border:   #e8eaed;
+    --border2:  #d1d5db;
+    --text-1:   #111827;
+    --text-2:   #4b5563;
+    --text-3:   #9ca3af;
+    --accent:   #2563eb;
+    --accent-l: #eff6ff;
+    --green:    #16a34a;
+    --green-l:  #f0fdf4;
+    --red:      #dc2626;
+    --red-l:    #fef2f2;
+    --orange:   #ea580c;
+    --orange-l: #fff7ed;
+    --amber:    #d97706;
+    --amber-l:  #fffbeb;
+    --shadow:   0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+    --shadow-md:0 4px 12px rgba(0,0,0,.08);
+  }
+
+  body {
+    width: 420px;
+    min-height: 480px;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-size: 12px;
+    background: var(--bg);
+    color: var(--text-1);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── HEADER ───────────────────────────────────────────────── */
+  .header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .header-logo {
+    width: 30px; height: 30px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .header-title { font-size: 13px; font-weight: 700; color: var(--text-1); line-height: 1.2; }
+  .header-sub   { font-size: 10px; color: var(--text-3); margin-top: 1px; }
+  .header-badge {
+    margin-left: auto;
+    background: var(--accent-l);
+    color: var(--accent);
+    font-size: 10px; font-weight: 700;
+    padding: 2px 8px; border-radius: 20px;
+    border: 1px solid #bfdbfe;
+    white-space: nowrap;
+  }
+
+  /* ── TABS ─────────────────────────────────────────────────── */
+  .tabs {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    padding: 0 14px;
+    gap: 0;
+  }
+  .tab {
+    flex: 1;
+    padding: 8px 4px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color .15s, border-color .15s;
+    user-select: none;
+    letter-spacing: .2px;
+  }
+  .tab .tab-icon { display: block; font-size: 14px; margin-bottom: 2px; }
+  .tab:hover  { color: var(--text-2); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── PANELS ───────────────────────────────────────────────── */
+  .panel { display: none; padding: 12px 14px; }
+  .panel.active { display: block; }
+
+  /* ── STATUS BAR ───────────────────────────────────────────── */
+  .status-bar {
+    display: flex; align-items: center; gap: 7px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 11px; font-weight: 600;
+    margin-bottom: 10px;
+    border: 1px solid transparent;
+  }
+  .status-bar.idle    { background: var(--bg);      color: var(--text-3); border-color: var(--border); }
+  .status-bar.running { background: #eff6ff;         color: #1d4ed8;       border-color: #bfdbfe; }
+  .status-bar.success { background: var(--green-l);  color: var(--green);  border-color: #bbf7d0; }
+  .status-bar.error   { background: var(--red-l);    color: var(--red);    border-color: #fecaca; }
+  .status-dot {
+    width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+  }
+  .idle    .status-dot { background: var(--text-3); }
+  .running .status-dot { background: #2563eb; animation: pulse 1s infinite; }
+  .success .status-dot { background: var(--green); }
+  .error   .status-dot { background: var(--red); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  /* ── PROGRESS ─────────────────────────────────────────────── */
+  .progress-wrap { margin-bottom: 10px; }
+  .progress-info { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-3); margin-bottom: 5px; font-weight: 600; }
+  .progress-track { height: 4px; background: var(--border); border-radius: 10px; overflow: hidden; }
+  .progress-fill  { height: 100%; background: linear-gradient(90deg, var(--accent), #06b6d4); border-radius: 10px; transition: width .4s ease; }
+
+  /* ── FORM FIELDS ──────────────────────────────────────────── */
+  .field { margin-bottom: 8px; }
+  .field-label {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 10px; font-weight: 700; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: .5px;
+    margin-bottom: 4px;
+  }
+  textarea, input[type=text], input[type=password] {
+    width: 100%; padding: 7px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-size: 12px; font-family: inherit; color: var(--text-1);
+    background: var(--white);
+    transition: border .15s, box-shadow .15s;
+    resize: vertical;
+  }
+  textarea:focus, input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+  }
+  small { font-size: 10px; color: var(--text-3); display: block; margin-top: 3px; }
+
+  /* ── BUTTONS ──────────────────────────────────────────────── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 0 14px; height: 34px;
+    border: none; border-radius: 7px;
+    font-size: 12px; font-weight: 600; font-family: inherit;
+    cursor: pointer; transition: all .15s; white-space: nowrap;
+    letter-spacing: .1px;
+  }
+  .btn:active { transform: scale(.97); }
+
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; box-shadow: var(--shadow-md); }
+
+  .btn-green  { background: var(--green);  color: #fff; }
+  .btn-green:hover  { background: #15803d; box-shadow: var(--shadow-md); }
+
+  .btn-red    { background: var(--red);    color: #fff; }
+  .btn-red:hover    { background: #b91c1c; }
+
+  .btn-orange { background: var(--orange); color: #fff; }
+  .btn-orange:hover { background: #c2410c; box-shadow: var(--shadow-md); }
+
+  .btn-ghost {
+    background: var(--white); color: var(--text-2);
+    border: 1.5px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--bg); border-color: var(--border2); }
+
+  .btn-full { width: 100%; }
+  .btn-row  { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* ── URL BOX ──────────────────────────────────────────────── */
+  .current-url-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 7px;
+    padding: 7px 10px;
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+  .current-url-label { font-weight: 700; color: #1d4ed8; margin-bottom: 2px; font-size: 10px; text-transform: uppercase; letter-spacing: .4px; }
+  .current-url-text  { color: #1e40af; word-break: break-all; font-weight: 500; }
+
+  /* ── FILL LOG ─────────────────────────────────────────────── */
+  .fill-log-wrap { margin-top: 8px; }
+  .fill-log {
+    max-height: 130px; overflow-y: auto;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+  .fill-log-item { padding: 2px 0; border-bottom: 1px solid var(--bg); line-height: 1.5; }
+  .fill-log-item:last-child { border: none; }
+  .fill-ok   { color: var(--green); }
+  .fill-skip { color: var(--text-3); }
+
+  /* ── JSON PROFILE BADGE ──────────────────────────────────── */
+  .json-profile-box {
+    background: #eff6ff; border: 1px solid #bfdbfe;
+    border-radius: 7px; padding: 7px 10px;
+    margin-bottom: 8px; display: flex;
+    align-items: center; justify-content: space-between;
+  }
+  .json-profile-name  { font-size: 11px; font-weight: 700; color: #1e40af; }
+  .json-profile-count { font-size: 10px; color: #3b82f6; margin-top: 1px; }
+  .btn-remove-json    { background: none; border: none; cursor: pointer; font-size: 14px; color: #93c5fd; padding: 0 2px; transition: color .15s; }
+  .btn-remove-json:hover { color: var(--red); }
+
+  /* ── QUEUE ────────────────────────────────────────────────── */
+  .queue-stats {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 6px; margin-bottom: 10px;
+  }
+  .stat-card {
+    background: var(--white); border: 1.5px solid var(--border);
+    border-radius: 8px; padding: 7px 6px; text-align: center;
+  }
+  .stat-num  { font-size: 18px; font-weight: 800; line-height: 1; }
+  .stat-lbl  { font-size: 9px; font-weight: 700; color: var(--text-3); margin-top: 2px; text-transform: uppercase; letter-spacing: .4px; }
+  .stat-card.s-done   .stat-num { color: var(--green); }
+  .stat-card.s-pending .stat-num { color: var(--amber); }
+  .stat-card.s-failed .stat-num { color: var(--red); }
+  .stat-card.s-skip   .stat-num { color: var(--text-3); }
+
+  .queue-list {
+    max-height: 200px; overflow-y: auto;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    background: var(--white);
+  }
+  .queue-item {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 10px; border-bottom: 1px solid var(--bg);
+    font-size: 11px;
+  }
+  .queue-item:last-child { border: none; }
+  .queue-item.current { background: #eff6ff; }
+  .queue-item.done    { opacity: .5; }
+  .queue-item.failed  { background: var(--red-l); }
+  .q-num  { font-size: 10px; font-weight: 700; color: var(--text-3); min-width: 18px; }
+  .q-url  { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-1); font-weight: 500; }
+  .q-badge {
+    font-size: 9px; font-weight: 700;
+    padding: 2px 6px; border-radius: 20px;
+    white-space: nowrap; text-transform: uppercase; letter-spacing: .3px;
+  }
+  .badge-pending { background: var(--amber-l);  color: var(--amber); border: 1px solid #fde68a; }
+  .badge-current { background: var(--accent);   color: #fff; }
+  .badge-done    { background: var(--green-l);  color: var(--green); border: 1px solid #bbf7d0; }
+  .badge-failed  { background: var(--red-l);    color: var(--red);   border: 1px solid #fecaca; }
+  .badge-skipped { background: var(--bg);       color: var(--text-3);border: 1px solid var(--border); }
+
+  /* ── SETTINGS ─────────────────────────────────────────────── */
+  .setting-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 0; border-bottom: 1px solid var(--border);
+  }
+  .setting-row:last-of-type { border: none; }
+  .setting-label { font-size: 12px; font-weight: 600; color: var(--text-1); }
+  .setting-sub   { font-size: 10px; color: var(--text-3); margin-top: 1px; }
+  .toggle { position: relative; width: 34px; height: 18px; flex-shrink: 0; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute; inset: 0;
+    background: var(--border2); border-radius: 20px; cursor: pointer; transition: .2s;
+  }
+  .toggle-slider::before {
+    content: ''; position: absolute;
+    width: 12px; height: 12px; left: 3px; bottom: 3px;
+    background: white; border-radius: 50%; transition: .2s;
+  }
+  .toggle input:checked + .toggle-slider { background: var(--accent); }
+  .toggle input:checked + .toggle-slider::before { transform: translateX(16px); }
+
+  /* ── DIVIDER ──────────────────────────────────────────────── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
+
+  /* ── SECTION TITLE ────────────────────────────────────────── */
+  .section-title {
+    font-size: 11px; font-weight: 700; color: var(--text-2);
+    text-transform: uppercase; letter-spacing: .5px;
+    margin-bottom: 8px;
+  }
+
+  /* ── SCROLLBAR ────────────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<div class="header">
+  <div class="header-logo">🤖</div>
+  <div>
+    <div class="header-title">AllBacklink AI</div>
+    <div class="header-sub">Bulk directory auto-fill</div>
+  </div>
+  <div class="header-badge" id="header-badge">Ready</div>
+</div>
+
+<!-- ═══ TABS ═══ -->
+<div class="tabs">
+  <div class="tab active" data-tab="submit">
+    <span class="tab-icon">⚡</span>Submit
+  </div>
+  <div class="tab" data-tab="details">
+    <span class="tab-icon">📋</span>Details
+  </div>
+  <div class="tab" data-tab="queue">
+    <span class="tab-icon">📊</span>Queue
+  </div>
+  <div class="tab" data-tab="settings">
+    <span class="tab-icon">⚙️</span>Settings
+  </div>
+</div>
+
+<!-- ═══ TAB: SUBMIT ═══ -->
+<div class="panel active" id="tab-submit">
+
+  <div class="status-bar idle" id="status-bar">
+    <span class="status-dot"></span>
+    <span id="status-text">Ready to submit</span>
+  </div>
+
+  <div class="progress-wrap" id="progress-wrap" style="display:none">
+    <div class="progress-info">
+      <span id="prog-label">0 / 0 submitted</span>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="field">
+    <div class="field-label">📋 Bulk URL List</div>
+    <textarea id="bulk-urls" rows="4" placeholder="Paste URLs — one per line&#10;https://example.com&#10;domain.com"></textarea>
+    <small id="url-count">0 URLs detected</small>
+  </div>
+
+  <div id="current-url-box" class="current-url-box" style="display:none">
+    <div class="current-url-label">📍 Submitting now</div>
+    <div class="current-url-text" id="current-url-text"></div>
+  </div>
+
+  <div id="fill-log-wrap" class="fill-log-wrap" style="display:none">
+    <div class="field-label" style="margin-bottom:4px">🔍 Fill Log</div>
+    <div class="fill-log" id="fill-log"></div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="btn-row" style="margin-top:10px">
+    <button class="btn btn-green btn-full" id="btn-fill-now">⚡ Fill This Page Now</button>
+  </div>
+  <div class="btn-row" style="margin-top:6px">
+    <button class="btn btn-primary" id="btn-start" style="flex:1">🚀 Start Auto-Submit</button>
+    <button class="btn btn-ghost"   id="btn-next"  style="flex:1">⏭ Next URL</button>
+    <button class="btn btn-red"     id="btn-stop">■</button>
+  </div>
+  <div class="btn-row" style="margin-top:6px">
+    <button class="btn btn-orange btn-full" id="btn-debug">🔎 Debug: Show Page Fields</button>
+  </div>
+
+</div>
+
+<!-- ═══ TAB: DETAILS ═══ -->
+<div class="panel" id="tab-details">
+
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <div class="section-title" style="margin:0">Business Details</div>
+    <div style="display:flex; gap:6px;">
+      <button class="btn btn-ghost" id="btn-import-json" style="height:28px; font-size:11px; padding:0 10px;">📂 Import JSON</button>
+      <button class="btn btn-primary" id="btn-save-details" style="height:28px; font-size:11px; padding:0 12px;">💾 Save</button>
+    </div>
+  </div>
+
+  <input type="file" id="json-file-input" accept=".json" style="display:none">
+
+  <div class="json-profile-box" id="json-profile-box" style="display:none">
+    <div>
+      <div class="json-profile-name" id="json-profile-name">—</div>
+      <div class="json-profile-count" id="json-profile-count"></div>
+    </div>
+    <button class="btn-remove-json" id="btn-remove-json">✕</button>
+  </div>
+
+  <div class="field"><div class="field-label">🌐 Website URL</div><input type="text" id="d-url" placeholder="https://www.yoursite.com"></div>
+  <div class="field"><div class="field-label">🏢 Business Name</div><input type="text" id="d-name" placeholder="Your Business Name"></div>
+  <div class="field"><div class="field-label">📧 Email</div><input type="text" id="d-email" placeholder="contact@yourbusiness.com"></div>
+  <div class="field"><div class="field-label">📞 Phone</div><input type="text" id="d-phone" placeholder="+91 XXXXXXXXXX"></div>
+  <div class="field"><div class="field-label">📍 Address</div><input type="text" id="d-address" placeholder="City, State, Country"></div>
+  <div class="field"><div class="field-label">🔗 Reciprocal Link</div><input type="text" id="d-reciprocal" placeholder="https://yoursite.com/links.html"></div>
+  <div class="field"><div class="field-label">📝 Short Description</div><textarea id="d-short" rows="2" placeholder="50–150 chars..."></textarea></div>
+  <div class="field"><div class="field-label">📄 Long Description</div><textarea id="d-long" rows="3" placeholder="200–500 chars..."></textarea></div>
+  <div class="field"><div class="field-label">🏷️ Keywords</div><input type="text" id="d-keywords" placeholder="keyword1, keyword2, keyword3"></div>
+  <hr class="divider">
+  <div class="field">
+    <div class="field-label">🧠 AI Prompt (optional)</div>
+    <textarea id="d-prompt" rows="2" placeholder="e.g. Use 'Home Services' for category. City = Kolkata."></textarea>
+    <small>Leave blank for smart auto-detection</small>
+  </div>
+
+</div>
+
+<!-- ═══ TAB: QUEUE ═══ -->
+<div class="panel" id="tab-queue">
+
+  <div class="queue-stats">
+    <div class="stat-card s-done">
+      <div class="stat-num" id="q-done">0</div>
+      <div class="stat-lbl">Done</div>
+    </div>
+    <div class="stat-card s-pending">
+      <div class="stat-num" id="q-pending">0</div>
+      <div class="stat-lbl">Pending</div>
+    </div>
+    <div class="stat-card s-failed">
+      <div class="stat-num" id="q-failed">0</div>
+      <div class="stat-lbl">Failed</div>
+    </div>
+    <div class="stat-card s-skip">
+      <div class="stat-num" id="q-skipped">0</div>
+      <div class="stat-lbl">Skipped</div>
+    </div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+    <div class="section-title" style="margin:0">URL Queue</div>
+    <div style="font-size:10px; font-weight:700; color:var(--accent); background:var(--accent-l); padding:2px 8px; border-radius:20px; border:1px solid #bfdbfe;" id="q-count">0 URLs</div>
+  </div>
+
+  <div class="queue-list" id="queue-list">
+    <div style="text-align:center; padding:28px 0; color:var(--text-3); font-size:11px;">No URLs yet.</div>
+  </div>
+
+  <div class="btn-row" style="margin-top:8px">
+    <button class="btn btn-ghost btn-full" id="btn-clear-queue" style="flex:1; font-size:11px; height:30px;">🗑 Clear</button>
+    <button class="btn btn-ghost btn-full" id="btn-export-done" style="flex:1; font-size:11px; height:30px;">📥 Export Done</button>
+  </div>
+
+</div>
+
+<!-- ═══ TAB: SETTINGS ═══ -->
+<div class="panel" id="tab-settings">
+
+  <div class="section-title">Configuration</div>
+
+  <div class="field">
+    <div class="field-label">🔑 Groq API Key</div>
+    <input type="password" id="s-groq-key" placeholder="gsk_...">
+    <small>Optional — for smarter AI field detection.</small>
+  </div>
+
+  <hr class="divider">
+
+  <div class="setting-row">
+    <div>
+      <div class="setting-label">Auto-fill on page load</div>
+      <div class="setting-sub">Fill forms when page opens during queue</div>
+    </div>
+    <label class="toggle"><input type="checkbox" id="s-auto-fill" checked><span class="toggle-slider"></span></label>
+  </div>
+
+  <div class="setting-row">
+    <div>
+      <div class="setting-label">Delay between URLs</div>
+      <div class="setting-sub">Seconds to wait before filling</div>
+    </div>
+    <input type="text" id="s-delay" value="3" style="width:52px; text-align:center; padding:5px 6px; height:30px;">
+  </div>
+
+  <hr class="divider">
+  <button class="btn btn-primary btn-full" id="btn-save-settings">💾 Save Settings</button>
+  <div style="text-align:center; margin-top:7px; font-size:11px; color:var(--green); font-weight:700; display:none;" id="settings-saved">✓ Settings saved!</div>
+
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
