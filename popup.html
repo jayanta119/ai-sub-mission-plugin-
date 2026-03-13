@@ -404,7 +404,14 @@
   <div class="field"><div class="field-label">📞 Phone</div><input type="text" id="d-phone" placeholder="+91 XXXXXXXXXX"></div>
   <div class="field"><div class="field-label">📍 Address</div><input type="text" id="d-address" placeholder="City, State, Country"></div>
   <div class="field"><div class="field-label">🔗 Reciprocal Link</div><input type="text" id="d-reciprocal" placeholder="https://yoursite.com/links.html"></div>
-  <div class="field"><div class="field-label">📝 Short Description</div><textarea id="d-short" rows="2" placeholder="50–150 chars..."></textarea></div>
+  <div class="field">
+    <div class="field-label" style="justify-content:space-between;">
+      <span>📝 Short Description <span style="font-size:9px;color:var(--text-3)">(Meta Desc)</span></span>
+      <span id="short-counter" style="font-size:10px;font-weight:700;color:var(--text-3)">0 / 230</span>
+    </div>
+    <textarea id="d-short" rows="2" placeholder="50–230 chars (meta description)" maxlength="230"></textarea>
+    <small id="short-counter-hint" style="color:var(--text-3)">Min 50 · Max 230 characters</small>
+  </div>
   <div class="field"><div class="field-label">📄 Long Description</div><textarea id="d-long" rows="3" placeholder="200–500 chars..."></textarea></div>
   <div class="field"><div class="field-label">🏷️ Keywords</div><input type="text" id="d-keywords" placeholder="keyword1, keyword2, keyword3"></div>
   <hr class="divider">

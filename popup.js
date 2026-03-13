@@ -1,5 +1,12 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// AllBacklink AI Submitter — popup.js  v33
+// AllBacklink AI Submitter — popup.js  v36
+// FIX v36: ARTICLE field → maps to longDesc
+// FIX v36: AGREERULES / agree_rules → auto-tick checkbox
+// FIX v36: DESCRIPTION_limit → silently skipped (char-counter field, not fillable)
+// FIX v36: smartSelectMatch — "home" weight boosted, "chemical" de-prioritised
+// FIX v36: Phase 5 title pad runs only once (deduplicated by stamp check)
+// FIX v35: Meta description enforced min 50 / max 230 chars on all meta desc fields
+// FIX v34: parseUrls() strips trailing DA/PA/spam scores ("32 50 6%") — no more false Failed
 // FIX v33: Phase 0 — Category tree click handler for bedirectory-style sites
 // FIX v33: Detects "START OVER" button presence to identify tree-style category pages
 // FIX v33: Clicks best matching category link (Shopping, Business etc.) automatically
@@ -77,12 +84,15 @@ const DEFAULTS = {
 };
 
 // ─── URL PARSER ──────────────────────────────────────────────────────────────
+// FIX v34: Strips trailing DA/PA/spam scores (e.g. "32 50 6%") from URL lines
 function parseUrls(raw) {
   const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
   const urls = [], seen = new Set();
   lines.forEach(line => {
+    // Case 1: full https:// URL — extract only up to first whitespace
     let m = line.match(/(https?:\/\/[^\s\t|,<>"']+)/i);
     if (m) { add(m[1]); return; }
+    // Case 2: pipe-separated list
     if (line.includes('|')) {
       line.split('|').forEach(p => {
         p = p.trim().split(/\s/)[0];
@@ -90,12 +100,18 @@ function parseUrls(raw) {
       });
       return;
     }
-    let c = line.replace(/^\d+\s*/, '').replace(/\b[A-Z][a-z]{2}-\d{2}\b/, '').trim();
-    if (/^[a-z0-9][a-z0-9\-.]*\.[a-z]{2,}/i.test(c)) { add('https://' + c); return; }
-    if (/^[a-z0-9][a-z0-9\-.]*\.[a-z]{2,}/i.test(line)) add('https://' + line);
+    // Case 3: plain domain (may have trailing junk: "32 50 6%" DA/PA scores)
+    // Strip leading index number (e.g. "4 www.site.com" or "4. www.site.com")
+    let c = line.replace(/^\d+[\s.)\-]+/, '').trim();
+    // Take only the FIRST token (domain+path), ignore anything after first space
+    let domainPart = c.split(/\s+/)[0];
+    if (/^[a-z0-9][a-z0-9\-.]*\.[a-z]{2,}/i.test(domainPart)) { add('https://' + domainPart); return; }
+    // Fallback: original line first token
+    let firstToken = line.split(/\s+/)[0];
+    if (/^[a-z0-9][a-z0-9\-.]*\.[a-z]{2,}/i.test(firstToken)) add('https://' + firstToken);
   });
   function add(url) {
-    url = url.replace(/[.,;:]+$/, '');
+    url = url.replace(/[.,;:]+$/, '').trim();
     const k = url.toLowerCase().replace(/\/+$/, '');
     if (!seen.has(k)) { seen.add(k); urls.push(url); }
   }
@@ -319,7 +335,9 @@ function doFill(d) {
     if (isStamped(el)) return false;
     if (el.tagName==='SELECT') return smartSelectMatch(el, String(val));
     if (el.type==='checkbox') {
-      el.checked=true; el.dispatchEvent(new Event('change',{bubbles:true}));
+      const shouldCheck = val===true || val==='true' || val==='1' || val===1;
+      el.checked = shouldCheck;
+      el.dispatchEvent(new Event('change',{bubbles:true}));
       el.setAttribute('data-ai-filled','1'); filled++; return true;
     }
     if (hasCode(val)&&el.tagName!=='TEXTAREA') return false;
@@ -336,20 +354,27 @@ function doFill(d) {
   function smartSelectMatch(sel, value) {
     const terms = value.toLowerCase().split(/[\s,\/]+/).filter(t=>t.length>2);
     const fallbackTerms = ['home','service','repair','trade','business','shopping','general','economy'];
+    // Words that indicate a wrong category for AC/home services — penalise these
+    const PENALISE = /chemical|pharma|medical|legal|legal|finance|bank|food|agriculture|agri|education|animal/i;
     const opts = Array.from(sel.options).filter(o=>o.value&&o.value!=='0'&&o.value!==''&&o.value!=='-1'&&o.value!=='undefined');
     if (!opts.length) return false;
     let best=null, bestScore=-1;
     opts.forEach(o => {
       const txt=o.text.toLowerCase().replace(/[|_\-]+/g,' ').trim();
+      // Penalise unrelated categories
+      if (PENALISE.test(txt)) return;
       let s=0; terms.forEach(t => { if(txt.includes(t)) s+=t.length*2; });
       if(s>bestScore){bestScore=s;best=o;}
     });
+    // Fallback: pick first non-penalised option matching generic terms
     if (!best||bestScore===0) {
       fallbackTerms.forEach(ft => opts.forEach(o => {
+        if (PENALISE.test(o.text.toLowerCase())) return;
         if (o.text.toLowerCase().replace(/[|_\-]+/g,' ').includes(ft)&&bestScore<=0){best=o;bestScore=1;}
       }));
     }
-    if (!best) best=opts[0];
+    // Last resort: first non-penalised option
+    if (!best) best = opts.find(o=>!PENALISE.test(o.text.toLowerCase())) || opts[0];
     sel.value=best.value; sel.dispatchEvent(new Event('change',{bubbles:true}));
     sel.setAttribute('data-ai-filled','1'); filled++;
     log('✅ SELECT → "' + best.text.replace(/^[|_\- ]+/,'').trim() + '"');
@@ -411,6 +436,7 @@ function doFill(d) {
     'description':d.longDesc,'desc':d.longDesc,'info':d.longDesc,'details':d.longDesc,
     'longdesc':d.longDesc,'long_description':d.longDesc,'fulldescription':d.longDesc,
     'full_description':d.longDesc,'longdescription':d.longDesc,
+    'article':d.longDesc,'article_body':d.longDesc,'body':d.longDesc,'content':d.longDesc,
     'shortdesc':d.shortDesc,'short_description':d.shortDesc,'shortdescription':d.shortDesc,
     'brief':d.shortDesc,'summary':d.shortDesc,'excerpt':d.shortDesc,
     'metadescription':d.shortDesc,'meta_description':d.shortDesc,'smalldesc':d.shortDesc,'meta_desc':d.shortDesc,
@@ -430,6 +456,8 @@ function doFill(d) {
     'recprurl':d.reciprocal,'recpr_url':d.reciprocal,'reciprocalurl':d.reciprocal,
     'reciprocal_url':d.reciprocal,'reciprocal':d.reciprocal,'recpurl':d.reciprocal,
     'recpr_text':null,
+    'agreerules':true,'agree_rules':true,'agreetoterms':true,'agree_terms':true,
+    'termsagreed':true,'i_agree':true,'iagree':true,'acceptterms':true,'accept_terms':true,
     'user':d.regUsername||d.name,'username':d.regUsername||d.name,
     'usr':d.regUsername||d.name,'login':d.regUsername||d.name,
     'nickname':d.regUsername||(d.name.toLowerCase().replace(/\s+/g,'')),
@@ -439,7 +467,7 @@ function doFill(d) {
     'confirmpassword':d.regPassword||null,'pass2':d.regPassword||null,
   };
 
-  const SKIP = /captcha|recaptcha|spam|csrf|token|nonce|honeypot|_wpnonce|antispam|verify|image_submit|submit_img/i;
+  const SKIP = /captcha|recaptcha|spam|csrf|token|nonce|honeypot|_wpnonce|antispam|verify|image_submit|submit_img|_limit$|_counter$|_count$/i;
 
   // ── Phase 1: Exact name/ID map ────────────────────────────────────────────
   const fields = Array.from(document.querySelectorAll(
@@ -563,10 +591,12 @@ function doFill(d) {
   Array.from(document.querySelectorAll('input[type=text][data-ai-filled]')).forEach(el => {
     const nm=cleanName(el.name||el.id||'');
     if (!/(title|name|site)/.test(nm)) return;
+    if (el.getAttribute('data-ai-pad')==='1') return; // already padded this fill
     if (el.value.length<minTitle) {
       let padded=el.value; let si=0;
       while(padded.length<minTitle&&si<tailors.length) padded+=tailors[si++];
       reactSet(el,padded.substring(0,150));
+      el.setAttribute('data-ai-pad','1');
       log('✅ 📏 title → padded to '+padded.length+'ch (min '+minTitle+')');
     }
   });
@@ -575,6 +605,30 @@ function doFill(d) {
       const extra=' We offer comprehensive air conditioning solutions including installation, repair, cleaning, gas refilling and annual maintenance contracts for residential and commercial clients across Kolkata. Our certified technicians handle all major brands with same-day service.';
       reactSet(el,(el.value+extra).substring(0,1000));
       log('✅ 📏 desc → padded to '+(el.value.length)+'ch');
+    }
+  });
+
+  // ── Phase 5b: Meta Description — enforce min 50 / max 230 chars ──────────
+  const META_DESC_MIN = 50;
+  const META_DESC_MAX = 230;
+  const META_DESC_NAMES = /^(meta[_-]?desc(ription)?|metadesc(ription)?|smalldesc|short[_-]?desc(ription)?|shortdescription|meta_desc|description_short)$/i;
+  const metaDescExtra = ' Expert AC repair, cleaning and installation in Kolkata. All brands, same-day service by certified technicians.';
+  Array.from(document.querySelectorAll('input[type=text][data-ai-filled],textarea[data-ai-filled]')).forEach(el => {
+    const nm = cleanName(el.name || el.id || '');
+    if (!META_DESC_NAMES.test(nm)) return;
+    let val = el.value;
+    // Enforce minimum 50 chars — pad if too short
+    if (val.length < META_DESC_MIN) {
+      val = val + metaDescExtra;
+      if (val.length < META_DESC_MIN) val = val + ' Professional service in Kolkata.';
+    }
+    // Enforce maximum 230 chars — trim at word boundary
+    if (val.length > META_DESC_MAX) {
+      val = val.substring(0, META_DESC_MAX).replace(/\s+\S*$/, '').trim();
+    }
+    if (val !== el.value) {
+      reactSet(el, val);
+      log('✅ 📏 meta_desc → ' + val.length + ' chars (min ' + META_DESC_MIN + ', max ' + META_DESC_MAX + ')');
     }
   });
 
@@ -704,6 +758,7 @@ function collectDetails() {
 document.addEventListener('DOMContentLoaded', async () => {
   const {d,s,profiles,activeProfile}=await getData();
   populateDetails(d);
+  updateShortCounter();
   renderProfiles(profiles,activeProfile);
 
   const groqKey=document.getElementById('s-groq-key');
@@ -744,6 +799,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     const urls=parseUrls(bulkUrls.value);
     if (urlCount) urlCount.textContent=urls.length+' URL'+(urls.length!==1?'s':'')+' detected';
   });
+
+  // ── SHORT DESC LIVE COUNTER ───────────────────────────────────────────────
+  const shortTa = document.getElementById('d-short');
+  const shortCounter = document.getElementById('short-counter');
+  const shortHint = document.getElementById('short-counter-hint');
+  function updateShortCounter() {
+    if (!shortTa || !shortCounter) return;
+    const len = shortTa.value.length;
+    shortCounter.textContent = len + ' / 230';
+    if (len < 50) {
+      shortCounter.style.color = 'var(--red)';
+      if (shortHint) { shortHint.textContent = 'Need ' + (50 - len) + ' more chars (min 50)'; shortHint.style.color = 'var(--red)'; }
+    } else if (len > 230) {
+      shortCounter.style.color = 'var(--red)';
+      if (shortHint) { shortHint.textContent = 'Too long by ' + (len - 230) + ' chars (max 230)'; shortHint.style.color = 'var(--red)'; }
+    } else {
+      shortCounter.style.color = 'var(--green)';
+      if (shortHint) { shortHint.textContent = '✓ Good length (' + len + ' chars)'; shortHint.style.color = 'var(--green)'; }
+    }
+  }
+  if (shortTa) { shortTa.addEventListener('input', updateShortCounter); updateShortCounter(); }
 
   // ── FILL THIS PAGE NOW ────────────────────────────────────────────────────
   document.getElementById('btn-fill-now').addEventListener('click', async () => {
