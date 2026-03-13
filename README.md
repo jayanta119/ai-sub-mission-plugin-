@@ -141,17 +141,17 @@ All default values (your business name, URL, email, descriptions, etc.) are set 
 
 2. Fill in / update your business info:
 
-   | Field | Example Default | What It Fills |
-   |-------|----------------|---------------|
-   | 🌐 Website URL | `https://www.sharkcool.in` | Website/URL fields |
-   | 🏢 Business Name | `AC Service Centers` | Name/Title fields |
-   | 📧 Email | `zoyabeb248@gmail.com` | Email fields |
-   | 📞 Phone | `6291228492` | Phone/Mobile fields |
-   | 📍 Address | `Kolkata, West Bengal, India` | Address/City fields |
-   | 🔗 Reciprocal Link | `https://www.sharkcool.in/allbacklink/re.html` | Reciprocal URL fields |
-   | Short Description | `50–230 chars summary` | Meta description fields |
-   | Long Description | `200–500 chars full text` | Main description fields |
-   | 🏷️ Keywords | `AC repair Kolkata, AC service...` | Keywords/Tags fields |
+   | Field | Example | What It Fills |
+   |-------|---------|---------------|
+   | 🌐 Website URL | `https://www.yoursite.com` | Website/URL fields |
+   | 🏢 Business Name | `Your Business Name` | Name/Title fields |
+   | 📧 Email | `contact@yourbusiness.com` | Email fields |
+   | 📞 Phone | `+91 XXXXXXXXXX` | Phone/Mobile fields |
+   | 📍 Address | `City, State, Country` | Address/City fields |
+   | 🔗 Reciprocal Link | `https://yoursite.com/links.html` | Reciprocal URL fields |
+   | Short Description | `50–230 chars summary of your business` | Meta description fields |
+   | Long Description | `200–500 chars full business description` | Main description fields |
+   | 🏷️ Keywords | `your service, your city, your niche` | Keywords/Tags fields |
 
 3. Click **"💾 Save"** button (top right of Details tab)
 
