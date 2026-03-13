@@ -173,12 +173,54 @@ All default values (your business name, URL, email, descriptions, etc.) are set 
 
 ### 🧠 Optional: AI Prompt Override
 
-At the bottom of the Details tab there's an **"AI Prompt"** field:
+At the bottom of the Details tab there's an **"AI Prompt"** field.
+
 - Leave blank for smart auto-detection
-- Or add custom instructions, e.g.:
-  ```
-  Always select 'Home Services' as category. For city use 'Kolkata'.
-  ```
+- Or add custom instructions to control exactly how the AI fills forms
+
+#### 💡 Example Prompts:
+
+**Set a specific category:**
+```
+Always select 'Home Services' as category.
+```
+
+**Set city and country:**
+```
+For city always use 'Mumbai'. For country use 'India'.
+```
+
+**Control description length:**
+```
+Keep short description under 100 characters. Keep long description between 200 and 400 characters.
+```
+
+**Force specific keywords:**
+```
+Always use these keywords: plumber, plumbing service, pipe repair, bathroom fitting.
+```
+
+**Set subcategory:**
+```
+For subcategory always pick 'Repair & Maintenance'. For topic select 'Trade Services'.
+```
+
+**Handle registration forms:**
+```
+For username field use 'mybusiness2024'. For country dropdown select 'India'.
+```
+
+**Multiple instructions together:**
+```
+Always select 'Home Services' as category. For city use 'Delhi'. Keep description under 300 chars. Use keywords: electrician Delhi, home electrical repair.
+```
+
+**Skip certain fields:**
+```
+Do not fill the fax field. Leave the website 2 field empty.
+```
+
+> 💡 **Tip:** Be specific and direct. The AI reads your prompt before filling each page, so the clearer your instructions, the more accurate the fill.
 
 ### 🔓 Registration Auto-Fill (optional)
 
