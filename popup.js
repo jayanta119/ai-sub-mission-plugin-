@@ -1,5 +1,10 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// AllBacklink AI Submitter — popup.js  v36
+// AllBacklink AI Submitter — popup.js  v37
+// FIX v37: ReferenceError "Cannot access 'shortTa' before initialization"
+//          Removed premature updateShortCounter() call at top of DOMContentLoaded.
+//          shortTa is declared with const later in the same function — calling
+//          updateShortCounter() before that declaration hits the TDZ (temporal
+//          dead zone). The call inside the counter setup block already runs it.
 // FIX v36: ARTICLE field → maps to longDesc
 // FIX v36: AGREERULES / agree_rules → auto-tick checkbox
 // FIX v36: DESCRIPTION_limit → silently skipped (char-counter field, not fillable)
@@ -84,15 +89,12 @@ const DEFAULTS = {
 };
 
 // ─── URL PARSER ──────────────────────────────────────────────────────────────
-// FIX v34: Strips trailing DA/PA/spam scores (e.g. "32 50 6%") from URL lines
 function parseUrls(raw) {
   const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
   const urls = [], seen = new Set();
   lines.forEach(line => {
-    // Case 1: full https:// URL — extract only up to first whitespace
     let m = line.match(/(https?:\/\/[^\s\t|,<>"']+)/i);
     if (m) { add(m[1]); return; }
-    // Case 2: pipe-separated list
     if (line.includes('|')) {
       line.split('|').forEach(p => {
         p = p.trim().split(/\s/)[0];
@@ -100,13 +102,9 @@ function parseUrls(raw) {
       });
       return;
     }
-    // Case 3: plain domain (may have trailing junk: "32 50 6%" DA/PA scores)
-    // Strip leading index number (e.g. "4 www.site.com" or "4. www.site.com")
     let c = line.replace(/^\d+[\s.)\-]+/, '').trim();
-    // Take only the FIRST token (domain+path), ignore anything after first space
     let domainPart = c.split(/\s+/)[0];
     if (/^[a-z0-9][a-z0-9\-.]*\.[a-z]{2,}/i.test(domainPart)) { add('https://' + domainPart); return; }
-    // Fallback: original line first token
     let firstToken = line.split(/\s+/)[0];
     if (/^[a-z0-9][a-z0-9\-.]*\.[a-z]{2,}/i.test(firstToken)) add('https://' + firstToken);
   });
@@ -208,17 +206,13 @@ function renderQueue() {
 // ─── FIND ACTIVE FILL TAB ────────────────────────────────────────────────────
 async function findFillTab() {
   return new Promise(resolve => {
-    // First: try the active tab in the last focused window
     chrome.windows.getLastFocused({ populate: true }, win => {
       if (win && win.tabs) {
-        // Prefer the active tab in this window
         const activeTab = win.tabs.find(t => t.active && t.url && t.url.startsWith('http'));
         if (activeTab) { resolve(activeTab); return; }
-        // Fallback: any http tab in this window
         const anyTab = win.tabs.find(t => t.url && t.url.startsWith('http'));
         if (anyTab) { resolve(anyTab); return; }
       }
-      // Last resort: scan all windows
       chrome.windows.getAll({ populate: true }, windows => {
         for (const w of windows) {
           for (const tab of (w.tabs || [])) {
@@ -354,26 +348,22 @@ function doFill(d) {
   function smartSelectMatch(sel, value) {
     const terms = value.toLowerCase().split(/[\s,\/]+/).filter(t=>t.length>2);
     const fallbackTerms = ['home','service','repair','trade','business','shopping','general','economy'];
-    // Words that indicate a wrong category for AC/home services — penalise these
-    const PENALISE = /chemical|pharma|medical|legal|legal|finance|bank|food|agriculture|agri|education|animal/i;
+    const PENALISE = /chemical|pharma|medical|legal|finance|bank|food|agriculture|agri|education|animal/i;
     const opts = Array.from(sel.options).filter(o=>o.value&&o.value!=='0'&&o.value!==''&&o.value!=='-1'&&o.value!=='undefined');
     if (!opts.length) return false;
     let best=null, bestScore=-1;
     opts.forEach(o => {
       const txt=o.text.toLowerCase().replace(/[|_\-]+/g,' ').trim();
-      // Penalise unrelated categories
       if (PENALISE.test(txt)) return;
       let s=0; terms.forEach(t => { if(txt.includes(t)) s+=t.length*2; });
       if(s>bestScore){bestScore=s;best=o;}
     });
-    // Fallback: pick first non-penalised option matching generic terms
     if (!best||bestScore===0) {
       fallbackTerms.forEach(ft => opts.forEach(o => {
         if (PENALISE.test(o.text.toLowerCase())) return;
         if (o.text.toLowerCase().replace(/[|_\-]+/g,' ').includes(ft)&&bestScore<=0){best=o;bestScore=1;}
       }));
     }
-    // Last resort: first non-penalised option
     if (!best) best = opts.find(o=>!PENALISE.test(o.text.toLowerCase())) || opts[0];
     sel.value=best.value; sel.dispatchEvent(new Event('change',{bubbles:true}));
     sel.setAttribute('data-ai-filled','1'); filled++;
@@ -388,7 +378,7 @@ function doFill(d) {
     return n;
   }
 
-  // ── Phase 0: Category Tree Click (v33 FIX — bedirectory-style sites) ──────
+  // ── Phase 0: Category Tree Click ─────────────────────────────────────────
   const startOverBtn = Array.from(document.querySelectorAll('input[type=button],button,a'))
     .find(el => /start\s*over/i.test(el.textContent||el.value||''));
   if (startOverBtn) {
@@ -591,7 +581,7 @@ function doFill(d) {
   Array.from(document.querySelectorAll('input[type=text][data-ai-filled]')).forEach(el => {
     const nm=cleanName(el.name||el.id||'');
     if (!/(title|name|site)/.test(nm)) return;
-    if (el.getAttribute('data-ai-pad')==='1') return; // already padded this fill
+    if (el.getAttribute('data-ai-pad')==='1') return;
     if (el.value.length<minTitle) {
       let padded=el.value; let si=0;
       while(padded.length<minTitle&&si<tailors.length) padded+=tailors[si++];
@@ -617,12 +607,10 @@ function doFill(d) {
     const nm = cleanName(el.name || el.id || '');
     if (!META_DESC_NAMES.test(nm)) return;
     let val = el.value;
-    // Enforce minimum 50 chars — pad if too short
     if (val.length < META_DESC_MIN) {
       val = val + metaDescExtra;
       if (val.length < META_DESC_MIN) val = val + ' Professional service in Kolkata.';
     }
-    // Enforce maximum 230 chars — trim at word boundary
     if (val.length > META_DESC_MAX) {
       val = val.substring(0, META_DESC_MAX).replace(/\s+\S*$/, '').trim();
     }
@@ -758,7 +746,9 @@ function collectDetails() {
 document.addEventListener('DOMContentLoaded', async () => {
   const {d,s,profiles,activeProfile}=await getData();
   populateDetails(d);
-  updateShortCounter();
+  // ← FIX v37: removed premature updateShortCounter() call here.
+  //   shortTa is declared with const further below — calling the function
+  //   here hits the temporal dead zone and throws ReferenceError.
   renderProfiles(profiles,activeProfile);
 
   const groqKey=document.getElementById('s-groq-key');
