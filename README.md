@@ -99,6 +99,97 @@ The 🤖 icon will now appear in your Chrome toolbar!
 
 ---
 
+## 🔑 How to Get a Free Groq API Key
+
+Groq gives smarter AI form detection. Without it the plugin still works using rule-based filling, but with a key it's more accurate.
+
+### Step-by-Step:
+
+1. Go to **https://console.groq.com/keys**
+
+2. Click **"Sign Up"** or **"Log In"** (free account)
+
+3. After logging in, click **"Create API Key"**
+
+4. Give it a name (e.g. `allbacklink-plugin`)
+
+5. Copy the key — it starts with **`gsk_...`**
+
+   > ⚠️ Save it immediately — Groq only shows the full key once!
+
+6. Open the plugin → go to **⚙️ Settings tab**
+
+7. Paste the key into the **"🔑 Groq API Key"** field
+
+8. Click **"💾 Save Settings"**
+
+   ```
+   ✅ Settings saved!
+   ```
+
+That's it — the plugin will now use **Groq llama-3.3-70b** for intelligent form field detection.
+
+---
+
+## ✏️ How to Change the Default Submission Values
+
+All default values (your business name, URL, email, descriptions, etc.) are set in the **📋 Details tab** of the plugin.
+
+### Step-by-Step:
+
+1. Open the plugin → click **"📋 Details"** tab
+
+2. Fill in / update your business info:
+
+   | Field | Example Default | What It Fills |
+   |-------|----------------|---------------|
+   | 🌐 Website URL | `https://www.sharkcool.in` | Website/URL fields |
+   | 🏢 Business Name | `AC Service Centers` | Name/Title fields |
+   | 📧 Email | `zoyabeb248@gmail.com` | Email fields |
+   | 📞 Phone | `6291228492` | Phone/Mobile fields |
+   | 📍 Address | `Kolkata, West Bengal, India` | Address/City fields |
+   | 🔗 Reciprocal Link | `https://www.sharkcool.in/allbacklink/re.html` | Reciprocal URL fields |
+   | Short Description | `50–230 chars summary` | Meta description fields |
+   | Long Description | `200–500 chars full text` | Main description fields |
+   | 🏷️ Keywords | `AC repair Kolkata, AC service...` | Keywords/Tags fields |
+
+3. Click **"💾 Save"** button (top right of Details tab)
+
+   ```
+   ✓ Saved!
+   ```
+
+4. All future form fills will use your new values ✅
+
+### 📝 Description Tips:
+
+- **Short Description** — keep between **50–230 characters** (live counter shown)
+  - Too short (< 50): shown in 🔴 red — add more text
+  - Too long (> 230): shown in 🔴 red — trim it down
+  - Good range: shown in 🟢 green
+
+- **Long Description** — aim for **200–500 characters** for best coverage
+  - The plugin auto-pads if a site requires a minimum length
+
+### 🧠 Optional: AI Prompt Override
+
+At the bottom of the Details tab there's an **"AI Prompt"** field:
+- Leave blank for smart auto-detection
+- Or add custom instructions, e.g.:
+  ```
+  Always select 'Home Services' as category. For city use 'Kolkata'.
+  ```
+
+### 🔓 Registration Auto-Fill (optional)
+
+If a directory site requires you to register first:
+1. Go to **📋 Details tab** → scroll down to the **yellow "Registration Auto-Fill"** section
+2. Enter a **Username** and **Password** to use on signup forms
+3. Go to **⚙️ Settings tab** → toggle ON **"Fill Registration Forms"**
+4. The plugin will now auto-fill login/signup pages too
+
+---
+
 ## ✨ Features
 
 - ✅ Parses ANY URL format (domain.com, https://, pipe-separated, etc.)
